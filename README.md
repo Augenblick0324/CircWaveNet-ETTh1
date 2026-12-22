@@ -1,6 +1,6 @@
 # CircWaveNet: A Cycle-Aligned Dual-Branch Convolutional Network for Long-Term Time Series Forecasting
 
-Official PyTorch implementation for multivariate electricity transformer oil temperature forecasting on **ETTh1** ($I=96\text{h} \to O \in \{96\text{h}, 336\text{h}\}$), covering all three parts of the study:
+Official PyTorch implementation for multivariate electricity transformer oil temperature forecasting on **ETTh1** (`I = 96h → O ∈ {96h, 336h}`), covering all three parts of the study:
 
 1. **Question 1**: 2-Layer Encoder–Decoder **LSTM** (`src/models/lstm.py`, `422,023` params)
 2. **Question 2**: Pre-LN Encoder–Decoder **Transformer** (`src/models/transformer.py`, `467,207` params)
@@ -15,8 +15,8 @@ Official PyTorch implementation for multivariate electricity transformer oil tem
 Long-term multivariate forecasting of electricity transformers faces both seasonal level shifts and heterogeneous periodic patterns across variables. On ETTh1 under a strict **6:2:2** chronological split (`14,400` unique hourly records; train-only Z-score standardization), encoder–decoder LSTM and Transformer baselines underperform simple 24-hour repetition on the cold-season test split, with average oil temperature (OT) overestimation of `+4.81°C` to `+8.15°C`.
 
 **CircWaveNet** addresses both challenges without self-attention overhead using three modules:
-- **CARN (Cycle-Aligned Recency Normalization)**: Computes four complete 24-hour daily means over the 96-hour lookback window and weights them exponentially by recency using 7 trainable channel-wise decay parameters (initialized at $\theta_c = 0.2$, $\approx 57.3\%$ on the most recent day), combined with a local scale ($\epsilon = 0.1$) for reversible normalization that tracks level shifts while reducing diurnal phase bias.
-- **Channel-Independent Dual-Branch 1D Convolutional Backbone**: Applies MA-25 decomposition to separate the normalized input into slow envelopes and daily residuals, modeling them with 3-layer WaveNet-style gated causal dilated convolutions ($d \in \{1, 2, 4\}$) + temporal linear projection and circular 1D convolutions ($k \in \{3, 5\}$) along the folded 24-hour phase axis + cross-day projection, respectively.
+- **CARN (Cycle-Aligned Recency Normalization)**: Computes four complete 24-hour daily means over the 96-hour lookback window and weights them exponentially by recency using 7 trainable channel-wise decay parameters (initialized at θ<sub>c</sub> = 0.2, ≈ 57.3% on the most recent day), combined with a local scale (ε = 0.1) for reversible normalization that tracks level shifts while reducing diurnal phase bias.
+- **Channel-Independent Dual-Branch 1D Convolutional Backbone**: Applies MA-25 decomposition to separate the normalized input into slow envelopes and daily residuals, modeling them with 3-layer WaveNet-style gated causal dilated convolutions (d ∈ {1, 2, 4}) + temporal linear projection and circular 1D convolutions (k ∈ {3, 5}) along the folded 24-hour phase axis + cross-day projection, respectively.
 - **ATLC (Asymmetric Thermal-Lag Coupling)**: A thermal-inertia-inspired unidirectional module that applies 4 learnable causal exponential kernels (48h max lag) over bounded linear and centered quadratic features of the 6 historical and forecast load channels to generate gated lagged residual corrections solely for the OT channel.
 
 ### CircWaveNet Architecture
@@ -54,7 +54,7 @@ All models are trained independently from scratch for `O = 96h` and `O = 336h` t
 
 ### 2. Five-Seed Ablation Study
 
-| Horizon | Variant | 7-Var MSE (Std.) | $\Delta$ MSE | 7-Var MAE (Std.) | OT MAE (°C) | OT Bias (°C) | Params |
+| Horizon | Variant | 7-Var MSE (Std.) | Δ MSE | 7-Var MAE (Std.) | OT MAE (°C) | OT Bias (°C) | Params |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **96h** | **CircWaveNet (Full)** | **`0.3710 ± 0.0020`** | — | `0.3939 ± 0.0019` | `1.66 ± 0.01` | `+0.30 ± 0.03` | 44,087 |
 | 96h | CircWaveNet-Base (w/o CARN) | `0.3813 ± 0.0039` | `+0.0102` | `0.4034 ± 0.0049` | `2.03 ± 0.23` | `+1.37 ± 0.49` | 44,080 |
@@ -72,7 +72,7 @@ All models are trained independently from scratch for `O = 96h` and `O = 336h` t
 
 ### 3. Normalization Front-End Controlled Study
 
-| Horizon | Normalization Variant | 7-Var MSE (Std.) | $\Delta$ MSE | 7-Var MAE (Std.) | OT MSE (Std.) | OT MAE (°C) | OT Bias (°C) |
+| Horizon | Normalization Variant | 7-Var MSE (Std.) | Δ MSE | 7-Var MAE (Std.) | OT MSE (Std.) | OT MAE (°C) | OT Bias (°C) |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **96h** | **CircWaveNet (CARN)** | **`0.3710 ± 0.0020`** | — | **`0.3939 ± 0.0019`** | **`0.0568 ± 0.0006`** | **`1.66 ± 0.01`** | `+0.30 ± 0.03` |
 | 96h | CircWaveNet-RevIN (non-affine uniform) | `0.3738 ± 0.0019` | `+0.0028` | `0.3947 ± 0.0013` | `0.0569 ± 0.0004` | `1.66 ± 0.01` | `+0.29 ± 0.05` |
