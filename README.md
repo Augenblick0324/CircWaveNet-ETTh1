@@ -6,7 +6,7 @@ Official PyTorch implementation for multivariate electricity transformer oil tem
 2. **Question 2**: Pre-LN Encoder–Decoder **Transformer** (`src/models/transformer.py`, `467,207` params)
 3. **Question 3**: Lightweight pure-1D convolutional network **CircWaveNet** (`src/models/circwavenet.py`, `44,087` / `67,747` params) and its controlled variants (`CircWaveNet-CI`, `CircWaveNet-Direct`, `CircWaveNet-RevIN`, `CircWaveNet-Anchor`, `CircWaveNet-Base`), together with the zero-parameter seasonal naive baseline **Repeat last 24h** (`src/models/naive.py`).
 
-**Author**: Zhao Shen (Student ID: `20264227077`, E-mail: `16638194569@163.com`)
+**Author**: Zhao Shen (Student ID: `20264227033`, E-mail: `16638194569@163.com`)
 
 ---
 
